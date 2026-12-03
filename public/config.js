@@ -10,7 +10,7 @@ window.UMA_CONFIG = {
     "name": "rooves",
     "role": "creator · founder · super cool · tall · young · handsome · ht1 pvper",
     "bio": "the really cool person who had the really cool idea to make this really cool launcher.",
-    "avatar": "\assets\mascot-avatar1.png",
+    "avatar": "./public/assets/mascot-avatar1.png",
     "github": "https://github.com/ryaanu",
     "youtube": "https://youtube.com/@roovess"
   }
