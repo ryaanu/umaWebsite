@@ -3,7 +3,7 @@ window.UMA_CONFIG = {
   discordInvite: "https://discord.gg/4hBgnXREXg",
   kofiUrl: "https://ko-fi.com/rooves",
   // Set this to your deployed Railway URL, e.g. https://umalauncher-api.up.railway.app
-  apiBaseUrl: "",
+  apiBaseUrl: "https://umawebsite-production.up.railway.app",
   // Add real developer details here. Leave empty until you're ready to publish them.
   developers: [
   {
