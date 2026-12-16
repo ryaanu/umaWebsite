@@ -9,15 +9,28 @@ const PORT = Number(process.env.PORT || 3000);
 // Installer served at /download. Keep the .exe in public/downloads/.
 const INSTALLER_FILE =
   process.env.INSTALLER_FILE || 'umaLauncher-Setup-0.2.0.exe';
-const INSTALLER_PATH = process.env.INSTALLER_PATH
-  ? path.resolve(process.env.INSTALLER_PATH)
-  : path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '..',
-      'public',
-      'downloads',
-      INSTALLER_FILE
-    );
+const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
+const INSTALLER_CANDIDATES = [
+  process.env.INSTALLER_PATH,
+  path.resolve(SERVER_DIR, '..', 'public', 'downloads', INSTALLER_FILE),
+  path.resolve(SERVER_DIR, 'downloads', INSTALLER_FILE)
+].filter(Boolean);
+
+function findInstaller() {
+  for (const candidate of INSTALLER_CANDIDATES) {
+    try {
+      const stats = statSync(candidate);
+
+      if (stats.isFile()) {
+        return { path: candidate, stats };
+      }
+    } catch {
+      // Try the next location.
+    }
+  }
+
+  return null;
+}
 
 // Discord configuration
 // Set DISCORD_BOT_TOKEN in Railway Variables.
@@ -125,11 +138,9 @@ async function getMessages() {
 }
 
 function sendInstaller(req, res) {
-  let stats;
+  const installer = findInstaller();
 
-  try {
-    stats = statSync(INSTALLER_PATH);
-  } catch {
+  if (!installer) {
     return send(res, 404, {
       error: 'Installer not found.'
     });
@@ -137,7 +148,7 @@ function sendInstaller(req, res) {
 
   res.writeHead(200, {
     'Content-Type': 'application/octet-stream',
-    'Content-Length': stats.size,
+    'Content-Length': installer.stats.size,
     'Content-Disposition': `attachment; filename="${INSTALLER_FILE}"`,
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
     'Access-Control-Expose-Headers': 'Content-Disposition, Content-Length',
@@ -149,7 +160,7 @@ function sendInstaller(req, res) {
     return res.end();
   }
 
-  createReadStream(INSTALLER_PATH)
+  createReadStream(installer.path)
     .on('error', (error) => {
       console.error('[download]', error.message);
       res.destroy(error);
