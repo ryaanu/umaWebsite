@@ -9,6 +9,7 @@ Edit `public/config.js`:
 - `discordInvite`: your Discord invite URL.
 - `kofiUrl`: your Ko-fi URL.
 - `apiBaseUrl`: your deployed Railway service URL, without a trailing slash.
+- `downloadUrl`: optional direct installer URL. Leave empty to use `apiBaseUrl` + `/download`, or the bundled file in `public/downloads/`.
 - `developers`: add developer objects, for example:
 
 ```js
@@ -47,6 +48,8 @@ Then visit `http://localhost:8080`.
 6. Put that domain in `apiBaseUrl` in `public/config.js`.
 
 The bot token is never sent to the browser. The API only exposes a limited, sanitized representation of the latest 25 messages and caches the result.
+
+The API also serves the Windows installer at `/download`. It streams `public/downloads/umaLauncher-Setup-0.2.0.exe` with an attachment header so the browser shows a download prompt. Set `INSTALLER_FILE` to serve a differently named file, or `INSTALLER_PATH` if the installer lives outside `public/downloads/` (for example when only `server/` is deployed).
 
 ## 4. Deploy the frontend to GitHub Pages
 

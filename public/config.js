@@ -4,6 +4,9 @@ window.UMA_CONFIG = {
   kofiUrl: "https://ko-fi.com/rooves",
   // Set this to your deployed Railway URL, e.g. https://umalauncher-api.up.railway.app
   apiBaseUrl: "https://umawebsite-production.up.railway.app",
+  // Optional direct installer URL. Leave empty to use apiBaseUrl + "/download"
+  // or the bundled file in public/downloads/.
+  downloadUrl: "",
   // Add real developer details here. Leave empty until you're ready to publish them.
   developers: [
   {

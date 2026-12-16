@@ -1,7 +1,23 @@
 
 import http from 'node:http';
+import { createReadStream, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 3000);
+
+// Installer served at /download. Keep the .exe in public/downloads/.
+const INSTALLER_FILE =
+  process.env.INSTALLER_FILE || 'umaLauncher-Setup-0.2.0.exe';
+const INSTALLER_PATH = process.env.INSTALLER_PATH
+  ? path.resolve(process.env.INSTALLER_PATH)
+  : path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '..',
+      'public',
+      'downloads',
+      INSTALLER_FILE
+    );
 
 // Discord configuration
 // Set DISCORD_BOT_TOKEN in Railway Variables.
@@ -108,6 +124,39 @@ async function getMessages() {
   };
 }
 
+function sendInstaller(req, res) {
+  let stats;
+
+  try {
+    stats = statSync(INSTALLER_PATH);
+  } catch {
+    return send(res, 404, {
+      error: 'Installer not found.'
+    });
+  }
+
+  res.writeHead(200, {
+    'Content-Type': 'application/octet-stream',
+    'Content-Length': stats.size,
+    'Content-Disposition': `attachment; filename="${INSTALLER_FILE}"`,
+    'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
+    'Access-Control-Expose-Headers': 'Content-Disposition, Content-Length',
+    'Cache-Control': 'public, max-age=3600',
+    'X-Content-Type-Options': 'nosniff'
+  });
+
+  if (req.method === 'HEAD') {
+    return res.end();
+  }
+
+  createReadStream(INSTALLER_PATH)
+    .on('error', (error) => {
+      console.error('[download]', error.message);
+      res.destroy(error);
+    })
+    .pipe(res);
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     return send(res, 204, {});
@@ -126,6 +175,15 @@ const server = http.createServer(async (req, res) => {
       discordConfigured: Boolean(TOKEN),
       channelConfigured: Boolean(CHANNEL_ID)
     });
+  }
+
+  // Installer download
+  if (
+    (url.pathname === '/download' ||
+      url.pathname === `/download/${INSTALLER_FILE}`) &&
+    (req.method === 'GET' || req.method === 'HEAD')
+  ) {
+    return sendInstaller(req, res);
   }
 
   // Changelog endpoint

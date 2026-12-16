@@ -23,6 +23,12 @@
     }
   });
 
+  const DOWNLOAD_PATH = './public/downloads/umaLauncher-Setup-0.2.0.exe';
+  const apiBase = (config.apiBaseUrl || '').replace(/\/$/, '');
+  document.querySelectorAll('[data-download]').forEach(link => {
+    link.href = config.downloadUrl || (apiBase ? `${apiBase}/download` : DOWNLOAD_PATH);
+  });
+
   const modal = $('#repo-modal');
   const openModal = () => {
     modal.classList.add('visible');
@@ -324,7 +330,7 @@
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   // Navigation highlighting
-  const sections = ['home', 'updates', 'developers']
+  const sections = ['home', 'updates', 'download', 'developers']
     .map(id => document.getElementById(id));
 
   const navObserver = new IntersectionObserver(entries => {
